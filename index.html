@@ -1,0 +1,124 @@
+
+<style>
+  .bb-wrap { padding: 1.5rem 0; font-family: var(--font-sans); }
+  .bb-header { margin-bottom: 1.5rem; }
+  .bb-header h2 { font-size: 20px; font-weight: 500; color: var(--color-text-primary); margin: 0 0 4px; }
+  .bb-header p { font-size: 14px; color: var(--color-text-secondary); margin: 0; }
+  .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .filter-btn { font-size: 12px; padding: 5px 14px; border-radius: 20px; border: 0.5px solid var(--color-border-secondary); background: transparent; color: var(--color-text-secondary); cursor: pointer; transition: all 0.15s; }
+  .filter-btn.active { background: var(--color-background-info); color: var(--color-text-info); border-color: transparent; }
+  .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+  .game-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; cursor: pointer; transition: border-color 0.15s; }
+  .game-card:hover { border-color: var(--color-border-primary); }
+  .game-card.expanded { border-color: var(--color-border-info); }
+  .card-top { display: flex; align-items: flex-start; gap: 10px; }
+  .card-num { width: 28px; height: 28px; border-radius: 50%; background: var(--color-background-secondary); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; color: var(--color-text-secondary); flex-shrink: 0; margin-top: 1px; }
+  .card-main { flex: 1; }
+  .card-title { font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin: 0 0 4px; }
+  .card-tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 500; }
+  .tag-memory { background: #E6F1FB; color: #0C447C; }
+  .tag-movement { background: #E1F5EE; color: #085041; }
+  .tag-spelling { background: #FAEEDA; color: #633806; }
+  .tag-math { background: #EEEDFE; color: #3C3489; }
+  .tag-pressure { background: #FAECE7; color: #712B13; }
+  .card-detail { margin-top: 12px; border-top: 0.5px solid var(--color-border-tertiary); padding-top: 12px; display: none; }
+  .card-detail.show { display: block; }
+  .detail-row { display: flex; gap: 8px; margin-bottom: 8px; font-size: 13px; }
+  .detail-label { color: var(--color-text-secondary); min-width: 70px; }
+  .detail-val { color: var(--color-text-primary); }
+  .benefit-pill { display: inline-block; font-size: 11px; background: var(--color-background-secondary); color: var(--color-text-secondary); padding: 3px 8px; border-radius: 10px; margin: 2px 2px 0 0; }
+  .toggle-icon { font-size: 16px; color: var(--color-text-secondary); margin-left: auto; align-self: flex-start; }
+  .count-bar { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 1rem; }
+</style>
+
+<div class="bb-wrap">
+  <h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">20 brain button activation games for Guardian International School</h2>
+  <div class="bb-header">
+    <h2>Brain Button Activation Games — GIS</h2>
+    <p>20 classroom activities that stimulate oxygen flow, working memory & focused recall</p>
+  </div>
+  <div class="filter-row" id="filters"></div>
+  <div class="count-bar" id="count-bar">Showing all 20 games</div>
+  <div class="games-grid" id="grid"></div>
+</div>
+
+<script>
+const games = [
+  { title: "Collarbone Tap & Count", tag: "memory", tagLabel: "Memory", duration: "3 min", group: "Whole class", desc: "Students tap collarbone energy points (the Brain Gym 'brain buttons') while counting backwards from 20, combining the physical stimulus with active working memory recall.", benefit: ["working memory", "oxygen flow", "number recall"] },
+  { title: "Alphabet Soup Relay", tag: "spelling", tagLabel: "Spelling", duration: "5 min", group: "Teams of 5", desc: "Teams race to spell a word by tapping brain buttons once per letter before calling each letter aloud. Combines rhythmic physical activation with spelling retrieval.", benefit: ["spelling retention", "oxygen flow", "team focus"] },
+  { title: "Memory Bridge Walk", tag: "movement", tagLabel: "Movement", duration: "5 min", group: "Pairs", desc: "Partners walk a 'bridge' (line on the floor), pausing at each step to tap collarbone points and recite one fact from a lesson before the next step.", benefit: ["fact recall", "cross-lateral movement", "oxygen"] },
+  { title: "Pressure Pause Breathing", tag: "pressure", tagLabel: "Exam Calm", duration: "2 min", group: "Individual", desc: "Before a quiz, students tap brain button zones for 30 seconds while doing deep belly breathing — resets the 'blank mind' response and centres focus.", benefit: ["exam calm", "blank-mind reset", "confidence"] },
+  { title: "Math Step Chant", tag: "math", tagLabel: "Maths", duration: "4 min", group: "Whole class", desc: "For each step of a multi-step maths problem, students tap once and say the step aloud. Anchors procedural memory to physical sensation.", benefit: ["procedural memory", "step recall", "concentration"] },
+  { title: "Thinking Cap Spelling Bee", tag: "spelling", tagLabel: "Spelling", duration: "6 min", group: "Whole class", desc: "Combine the Thinking Cap ear massage with brain button tapping before each spelling attempt. Students activate, then spell, reinforcing audio-visual memory loops.", benefit: ["spelling", "ear-brain activation", "confidence"] },
+  { title: "Fact Freeze Tag", tag: "memory", tagLabel: "Memory", duration: "8 min", group: "Whole class", desc: "Children move freely; when 'frozen' they must tap brain buttons and recall a stated fact (capital city, vocab word, times table) to be 'unfrozen'.", benefit: ["quick recall", "oxygen flow", "fun pressure"] },
+  { title: "The Silent Countdown", tag: "pressure", tagLabel: "Exam Calm", duration: "3 min", group: "Individual", desc: "Students tap brain buttons silently while mentally counting down from 10. Used as a pre-assessment ritual to reduce panic and shift into retrieval mode.", benefit: ["focus", "self-regulation", "calm"] },
+  { title: "Tap & Tell Circles", tag: "memory", tagLabel: "Memory", duration: "7 min", group: "Groups of 6", desc: "Students sit in a circle. Each takes a turn tapping their brain buttons for 5 seconds, then shares one thing they remember from yesterday's lesson.", benefit: ["consolidation", "social recall", "oxygen"] },
+  { title: "Zigzag Number Path", tag: "math", tagLabel: "Maths", duration: "5 min", group: "Pairs", desc: "A numbered path is taped on the floor. Students jump zigzag (cross-lateral) and tap brain buttons at each number, calling out the times table for that number.", benefit: ["times tables", "cross-lateral", "kinesthetic"] },
+  { title: "Word Wall Tap Race", tag: "spelling", tagLabel: "Spelling", duration: "5 min", group: "Teams", desc: "Teacher calls a word; students tap brain buttons 3 times, then race to the word wall and touch the correct spelling card. Activates, then retrieves.", benefit: ["spelling speed", "memory activation", "competition"] },
+  { title: "Story Sequence Tap", tag: "memory", tagLabel: "Memory", duration: "6 min", group: "Whole class", desc: "After reading a passage, each student taps brain buttons and narrates one story event in order. The class builds the full sequence together.", benefit: ["narrative memory", "sequencing", "comprehension"] },
+  { title: "Maths Problem Drumbeat", tag: "math", tagLabel: "Maths", duration: "4 min", group: "Whole class", desc: "Teacher reads a word problem aloud. Students drum a rhythm on their collarbone points while the problem is read, then solve. Improves information retention during listening.", benefit: ["listening memory", "problem retention", "focus"] },
+  { title: "Exam Confidence Ritual", tag: "pressure", tagLabel: "Exam Calm", duration: "2 min", group: "Individual", desc: "A 3-step pre-exam ritual: tap brain buttons (30s) → positive self-statement → deep breath. Practised daily until automatic, reducing blank-mind freezes during tests.", benefit: ["confidence", "ritual anchoring", "stress relief"] },
+  { title: "Cross-Crawl Vocabulary", tag: "movement", tagLabel: "Movement", duration: "5 min", group: "Whole class", desc: "Students do cross-crawl marching (opposite knee to elbow) while tapping brain buttons and repeating a vocabulary word + its meaning with each step.", benefit: ["vocab retention", "cross-lateral", "oxygen"] },
+  { title: "Knock Knock Recall", tag: "memory", tagLabel: "Memory", duration: "4 min", group: "Pairs", desc: "Partner A knocks lightly on their own collarbone points three times then asks a question. Partner B does the same before answering. Turn-based activation + retrieval.", benefit: ["pair recall", "activation ritual", "engagement"] },
+  { title: "Spelling Morse Code", tag: "spelling", tagLabel: "Spelling", duration: "5 min", group: "Individual", desc: "Students tap a short/long pattern on brain button zones for each letter (vowel = short, consonant = long) to encode spelling in a multi-sensory way.", benefit: ["multi-sensory spelling", "pattern memory", "focus"] },
+  { title: "Brain Button Bingo", tag: "memory", tagLabel: "Memory", duration: "10 min", group: "Whole class", desc: "Bingo cards filled with lesson facts. Before marking a square, students must tap brain buttons and confirm the fact aloud. Winner reads all their facts back.", benefit: ["fact review", "activation", "fun competition"] },
+  { title: "Times Table Tap Ladder", tag: "math", tagLabel: "Maths", duration: "5 min", group: "Pairs", desc: "Students sit back-to-back. One taps collarbone points in rhythm while the other recites a times table aloud. Roles swap each round. Physical rhythm supports oral fluency.", benefit: ["multiplication fluency", "rhythm memory", "peer learning"] },
+  { title: "The 10-Second Reset", tag: "pressure", tagLabel: "Exam Calm", duration: "1 min", group: "Individual", desc: "A quick in-seat reset: tap brain buttons for 10 seconds whenever a student feels stuck during any task. Restores oxygen flow and breaks the anxiety loop mid-work.", benefit: ["in-task recovery", "anxiety break", "oxygen"] }
+];
+
+const tagColors = { memory:"tag-memory", movement:"tag-movement", spelling:"tag-spelling", math:"tag-math", pressure:"tag-pressure" };
+const allTags = ["all","memory","movement","spelling","math","pressure"];
+const tagNames = { all:"All games", memory:"Memory", movement:"Movement", spelling:"Spelling", math:"Maths", pressure:"Exam calm" };
+
+let activeFilter = "all";
+let expanded = null;
+
+function renderFilters() {
+  const f = document.getElementById("filters");
+  f.innerHTML = allTags.map(t =>
+    `<button class="filter-btn${activeFilter===t?' active':''}" data-tag="${t}" onclick="setFilter('${t}')">${tagNames[t]}</button>`
+  ).join("");
+}
+
+function setFilter(tag) {
+  activeFilter = tag;
+  expanded = null;
+  renderFilters();
+  renderGrid();
+}
+
+function renderGrid() {
+  const filtered = activeFilter === "all" ? games : games.filter(g => g.tag === activeFilter);
+  const countBar = document.getElementById("count-bar");
+  countBar.textContent = activeFilter === "all" ? "Showing all 20 games" : `Showing ${filtered.length} game${filtered.length!==1?'s':''} — ${tagNames[activeFilter]}`;
+  const g = document.getElementById("grid");
+  g.innerHTML = filtered.map((game, i) => {
+    const idx = games.indexOf(game);
+    const isExp = expanded === idx;
+    return `<div class="game-card${isExp?' expanded':''}" id="card-${idx}" onclick="toggleCard(${idx})">
+      <div class="card-top">
+        <div class="card-num">${idx+1}</div>
+        <div class="card-main">
+          <p class="card-title">${game.title}</p>
+          <span class="card-tag ${tagColors[game.tag]}">${game.tagLabel}</span>
+        </div>
+        <i class="ti ${isExp?'ti-chevron-up':'ti-chevron-down'} toggle-icon" aria-hidden="true"></i>
+      </div>
+      <div class="card-detail${isExp?' show':''}">
+        <p style="font-size:13px;color:var(--color-text-primary);margin:0 0 10px;line-height:1.6">${game.desc}</p>
+        <div class="detail-row"><span class="detail-label">Duration</span><span class="detail-val">${game.duration}</span></div>
+        <div class="detail-row"><span class="detail-label">Group</span><span class="detail-val">${game.group}</span></div>
+        <div style="margin-top:6px">${game.benefit.map(b=>`<span class="benefit-pill">${b}</span>`).join("")}</div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function toggleCard(idx) {
+  expanded = expanded === idx ? null : idx;
+  renderGrid();
+}
+
+renderFilters();
+renderGrid();
+</script>
